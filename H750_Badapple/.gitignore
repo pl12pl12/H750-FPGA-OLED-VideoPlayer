@@ -1,0 +1,22 @@
+# Keil MDK build outputs
+MDK-ARM/H750_Badapple/
+MDK-ARM/H750_Bootloader/
+MDK-ARM/H750_Player/
+MDK-ARM/build_cli_*/
+MDK-ARM/*.uvguix.*
+MDK-ARM/*.uvoptx
+MDK-ARM/*.dep
+MDK-ARM/*.lnp
+MDK-ARM/*.map
+MDK-ARM/*.htm
+MDK-ARM/*.build_log.htm
+MDK-ARM/**/*.o
+MDK-ARM/**/*.d
+MDK-ARM/**/*.crf
+MDK-ARM/**/*.axf
+MDK-ARM/**/*.hex
+MDK-ARM/**/*.sct
+MDK-ARM/**/*.lst
+
+# Local backup of the pre-refactor project
+H750_Badapple_backup_*/

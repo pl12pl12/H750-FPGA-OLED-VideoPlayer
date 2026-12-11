@@ -1,0 +1,92 @@
+#============================================================
+# Bad Apple OLED - FPGA SPI slave
+# Device: EP4CE6F17C8 (Cyclone IV E, FBGA256)
+#============================================================
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE6F17C8
+set_global_assignment -name DEVICE_FILTER_PACKAGE FBGA
+set_global_assignment -name DEVICE_FILTER_PIN_COUNT 256
+set_global_assignment -name DEVICE_FILTER_SPEED_GRADE 8
+set_global_assignment -name NOMINAL_CORE_SUPPLY_VOLTAGE 1.2V
+
+# top module
+set_global_assignment -name TOP_LEVEL_ENTITY top
+
+# source files
+set_global_assignment -name VERILOG_FILE ../rtl/top.v
+set_global_assignment -name VERILOG_FILE ../rtl/spi_frame_oled.v
+set_global_assignment -name VERILOG_FILE ../rtl/key_debounce.v
+set_global_assignment -name VERILOG_FILE ../rtl/key_ctl.v
+set_global_assignment -name VERILOG_FILE ../rtl/beat_led.v
+
+# timing constraints
+set_global_assignment -name SDC_FILE ../par/spi_frame_oled.sdc
+
+# build
+set_global_assignment -name NUM_PARALLEL_PROCESSORS 10
+
+# NOTE: do NOT rely on RESERVE_ALL_UNUSED_PINS here.
+#   Quartus 17.1 silently ignored "AS OUTPUT DRIVING GROUND" for this project
+#   and fell back to "input tri-stated with weak pull-up". All four LEDs are
+#   driven explicitly by the led[3:0] port below instead.
+
+#==== Clock & Reset ====
+set_location_assignment PIN_E1 -to sys_clk
+set_location_assignment PIN_M16 -to rst_n_in
+
+#==== OLED pins ====
+set_location_assignment PIN_F3 -to oled_csn
+set_location_assignment PIN_G1 -to oled_rst
+set_location_assignment PIN_G2 -to oled_dcn
+set_location_assignment PIN_J2 -to oled_clk
+set_location_assignment PIN_J1 -to oled_dat
+
+#==== SPI slave from H750 ====
+set_location_assignment PIN_R10 -to spi_cs_n
+set_location_assignment PIN_R11 -to spi_sck
+set_location_assignment PIN_R12 -to spi_mosi
+# frame_done handshake -> H750 PB14
+set_location_assignment PIN_R9 -to spi_miso
+
+#==== Beat LEDs (active high): led[0]=R13 led[1]=T14 led[2]=R14 led[3]=T15 ====
+set_location_assignment PIN_R13 -to led[0]
+set_location_assignment PIN_T14 -to led[1]
+set_location_assignment PIN_R14 -to led[2]
+set_location_assignment PIN_T15 -to led[3]
+
+#==== Key: pause / resume (active low, board has external 10K pull-up) ====
+# M15 does not support the internal weak pull-up, so no WEAK_PULL_UP here.
+set_location_assignment PIN_M15 -to key_rw_n
+set_location_assignment PIN_N15 -to key_pause_n
+set_location_assignment PIN_E16 -to key_ff_n
+
+#==== IO standard 3.3V LVTTL ====
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to sys_clk
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to rst_n_in
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to spi_miso
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to led[*]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to key_rw_n
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to key_pause_n
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to key_ff_n
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to spi_cs_n
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to spi_sck
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to spi_mosi
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to oled_csn
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to oled_rst
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to oled_dcn
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to oled_clk
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to oled_dat
+
+# weak pull-ups so unconnected SPI inputs do not float at power-up
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to spi_cs_n
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to spi_sck
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to spi_mosi
+
+set_global_assignment -name LAST_QUARTUS_VERSION "17.1.0 Standard Edition"
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+
+
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS OUTPUT DRIVING GROUND"
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

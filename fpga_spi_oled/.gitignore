@@ -1,0 +1,26 @@
+# Quartus / ModelSim 生成物
+par/db/
+par/incremental_db/
+par/*.sof
+par/*.jic
+par/*.pof
+par/*.done
+par/*.summary
+par/*.rpt
+par/*.smsg
+par/*.qmsg
+par/*.pin
+par/*.jdi
+par/*.sld
+par/*.flow.rpt
+par/*.qws
+par/*.qpf.bak
+
+# 仿真
+sim/work/
+*.vstf
+*.wlf
+transcript
+
+# 备份（本地保留即可，不进版本库）
+backup_*/
