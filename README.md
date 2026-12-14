@@ -24,7 +24,7 @@
 ## 目录结构
 
 ```
-H750badapple/
+H750-FPGA-OLED-VideoPlayer/
 ├── assets/                 素材与生成物
 │   ├── badapple.mp4        源视频 (128×64 帧的来源)
 │   ├── badapple.bin        解出的原始帧 (6573 × 1024 B)  ← 生成物, 不入库
